@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>You're Invited</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5EFE4;
+    --cream-dark: #EDE4D4;
+    --ink: #3A2E22;
+    --ink-light: #6A5A48;
+    --gold: #C4A882;
+    --gold-light: #D4B896;
+    --gold-pale: #E8D8C0;
+    --white: #FDFAF6;
+    --error: #B05040;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer { 0%,100%{opacity:.4} 50%{opacity:1} }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .fade-up-1 { animation: fadeUp 0.8s 0.1s ease both; }
+  .fade-up-2 { animation: fadeUp 0.8s 0.25s ease both; }
+  .fade-up-3 { animation: fadeUp 0.8s 0.4s ease both; }
+  .fade-up-4 { animation: fadeUp 0.8s 0.55s ease both; }
+  .fade-up-5 { animation: fadeUp 0.8s 0.7s ease both; }
+  .fade-up-6 { animation: fadeUp 0.8s 0.85s ease both; }
+
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* Border chrome */
+  .border-chrome { position:fixed; inset:16px; pointer-events:none; z-index:10; border:1px solid var(--gold-pale); }
+  .border-chrome::before,.border-chrome::after { content:'✦'; position:absolute; font-size:14px; color:var(--gold); animation:shimmer 3s infinite; }
+  .border-chrome::before { top:-10px; left:50%; transform:translateX(-50%); }
+  .border-chrome::after  { bottom:-10px; left:50%; transform:translateX(-50%); }
+  .corner-gem { position:fixed; width:20px; height:20px; z-index:11; pointer-events:none; }
+  .corner-gem::before,.corner-gem::after { content:''; position:absolute; background:var(--gold-pale); }
+  .corner-gem.tl{top:10px;left:10px} .corner-gem.tl::before{width:18px;height:1px;top:5px;left:0} .corner-gem.tl::after{width:1px;height:18px;top:0;left:5px}
+  .corner-gem.tr{top:10px;right:10px} .corner-gem.tr::before{width:18px;height:1px;top:5px;right:0} .corner-gem.tr::after{width:1px;height:18px;top:0;right:5px}
+  .corner-gem.bl{bottom:10px;left:10px} .corner-gem.bl::before{width:18px;height:1px;bottom:5px;left:0} .corner-gem.bl::after{width:1px;height:18px;bottom:0;left:5px}
+  .corner-gem.br{bottom:10px;right:10px} .corner-gem.br::before{width:18px;height:1px;bottom:5px;right:0} .corner-gem.br::after{width:1px;height:18px;bottom:0;right:5px}
+
+  /* Loading screen */
+  #page-loading { background: var(--cream); }
+  .loader-wrap { text-align: center; }
+  .loader-ring { width: 32px; height: 32px; border: 1.5px solid var(--gold-pale); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 1.5rem; }
+  .loader-text { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--gold); }
+
+  /* Lock screen */
+  #page-lock { padding: 3rem 2rem; text-align: center; }
+  .lock-eyebrow { font-size: 10px; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 2rem; }
+  .lock-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,6vw,52px); font-weight: 300; font-style: italic; color: var(--ink); line-height: 1.1; margin-bottom: 0.3rem; }
+  .lock-subtitle { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 300; color: var(--ink-light); letter-spacing: 0.12em; margin-bottom: 2.5rem; }
+  .gold-rule { display:flex; align-items:center; gap:14px; width:200px; margin:0 auto 2.5rem; }
+  .gold-rule-line { flex:1; height:0.5px; background:var(--gold); }
+  .gold-rule-dot  { width:4px; height:4px; background:var(--gold); transform:rotate(45deg); flex-shrink:0; }
+  .field-label { font-size:10px; letter-spacing:0.2em; color:var(--ink-light); text-transform:uppercase; margin-bottom:0.75rem; }
+  .code-input { background:transparent; border:none; border-bottom:1px solid var(--gold); padding:0.6rem 1rem; font-family:'Jost',sans-serif; font-size:20px; font-weight:300; color:var(--ink); text-align:center; letter-spacing:0.35em; width:240px; outline:none; display:block; margin:0 auto 0.5rem; text-transform:uppercase; transition:border-color 0.3s; }
+  .code-input:focus { border-color: var(--ink); }
+  .code-input::placeholder { color:var(--gold-light); letter-spacing:0.25em; font-size:16px; }
+  .code-error { font-size:11px; color:var(--error); letter-spacing:0.05em; height:18px; margin-bottom:1.5rem; transition:opacity 0.3s; opacity:0; }
+  .code-error.visible { opacity:1; }
+  .btn-primary { background:var(--ink); color:var(--cream); border:none; padding:0.85rem 2.5rem; font-family:'Jost',sans-serif; font-size:10px; font-weight:400; letter-spacing:0.25em; text-transform:uppercase; cursor:pointer; display:inline-block; transition:background 0.3s,transform 0.15s; }
+  .btn-primary:hover { background:var(--ink-light); }
+  .btn-primary:active { transform:scale(0.98); }
+  .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+  .lock-note { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:13px; color:var(--gold); margin-top:2rem; }
+
+  /* Reveal page */
+  #page-reveal { padding:0; justify-content:flex-start; align-items:stretch; }
+  .reveal-inner { width:100%; max-width:680px; margin:0 auto; padding:5rem 2.5rem 6rem; }
+  .reveal-eyebrow { font-size:10px; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:1.5rem; text-align:center; }
+  .reveal-greeting { font-family:'Cormorant Garamond',serif; font-size:clamp(28px,5vw,40px); font-weight:300; font-style:italic; color:var(--ink); text-align:center; margin-bottom:2.5rem; line-height:1.2; }
+  .reveal-photo-wrap { position:relative; margin:0 auto 3rem; max-width:480px; }
+  .reveal-photo-frame { position:absolute; inset:-10px; border:1px solid var(--gold-pale); pointer-events:none; }
+  .reveal-photo { width:100%; display:block; aspect-ratio:4/3; object-fit:cover; background:var(--cream-dark); }
+  .photo-placeholder { width:100%; aspect-ratio:4/3; background:var(--cream-dark); display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:var(--gold); }
+  .reveal-divider { margin:3rem auto; }
+  .reveal-message-label { font-size:10px; letter-spacing:0.25em; color:var(--gold); text-transform:uppercase; margin-bottom:1.25rem; text-align:center; }
+  .reveal-message { font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:300; line-height:1.85; color:var(--ink); text-align:center; max-width:520px; margin:0 auto 3rem; white-space:pre-line; }
+
+  /* Wedding details */
+  .details-block { border:1px solid var(--gold-pale); padding:2.5rem; text-align:center; margin-bottom:3rem; position:relative; }
+  .details-block::before { content:'✦'; position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:var(--cream); padding:0 10px; color:var(--gold); font-size:13px; }
+  .details-date { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; color:var(--ink); margin-bottom:0.5rem; }
+  .details-location { font-size:12px; letter-spacing:0.2em; color:var(--ink-light); text-transform:uppercase; margin-bottom:1rem; }
+  .details-time { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:var(--gold); }
+
+  /* RSVP */
+  .rsvp-section { border-top:1px solid var(--gold-pale); padding-top:3rem; }
+  .rsvp-title { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:300; font-style:italic; color:var(--ink); text-align:center; margin-bottom:0.5rem; }
+  .rsvp-sub { font-size:11px; letter-spacing:0.15em; color:var(--ink-light); text-align:center; margin-bottom:2.5rem; }
+  .rsvp-attend-row { display:flex; gap:12px; justify-content:center; margin-bottom:2rem; }
+  .attend-btn { background:transparent; border:1px solid var(--gold); padding:0.75rem 2rem; font-family:'Jost',sans-serif; font-size:11px; font-weight:400; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-light); cursor:pointer; transition:all 0.25s; min-width:130px; }
+  .attend-btn:hover { border-color:var(--ink); color:var(--ink); }
+  .attend-btn.selected { background:var(--ink); color:var(--cream); border-color:var(--ink); }
+  .rsvp-plus-one { text-align:center; margin-bottom:2rem; display:none; }
+  .rsvp-plus-one.visible { display:block; }
+  .plus-one-label { font-size:11px; letter-spacing:0.15em; color:var(--ink-light); text-transform:uppercase; margin-bottom:0.75rem; }
+  .plus-one-toggle { display:inline-flex; align-items:center; gap:12px; cursor:pointer; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:var(--ink-light); }
+  .toggle-box { width:20px; height:20px; border:1px solid var(--gold); display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0; }
+  .toggle-box.checked { background:var(--ink); border-color:var(--ink); }
+  .toggle-box.checked::after { content:'✓'; color:var(--cream); font-size:11px; font-family:'Jost',sans-serif; }
+  .rsvp-note-wrap { margin-bottom:2rem; text-align:center; }
+  .rsvp-note-label { font-size:10px; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:0.6rem; }
+  .rsvp-note-input { width:100%; max-width:400px; background:transparent; border:1px solid var(--gold-pale); padding:0.85rem 1rem; font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:300; font-style:italic; color:var(--ink); outline:none; resize:none; display:block; margin:0 auto; transition:border-color 0.25s; }
+  .rsvp-note-input:focus { border-color:var(--gold); }
+  .rsvp-note-input::placeholder { color:var(--gold-light); }
+  .rsvp-submit-wrap { text-align:center; margin-top:2rem; }
+  .rsvp-status { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:var(--gold); text-align:center; margin-top:1.25rem; min-height:22px; opacity:0; transition:opacity 0.4s; }
+  .rsvp-status.visible { opacity:1; }
+  .rsvp-confirmed { text-align:center; padding:2rem 0; }
+  .rsvp-confirmed-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-style:italic; color:var(--ink); margin-bottom:0.5rem; }
+  .rsvp-confirmed-sub { font-size:12px; letter-spacing:0.15em; color:var(--ink-light); text-transform:uppercase; }
+
+  /* Error page */
+  #page-error { text-align: center; padding: 3rem 2rem; }
+  .error-title { font-family:'Cormorant Garamond',serif; font-size:22px; font-style:italic; color:var(--ink); margin-bottom:0.75rem; }
+  .error-sub { font-size:12px; color:var(--ink-light); letter-spacing:0.1em; }
+
+  .page-footer { text-align:center; padding:2rem; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:13px; color:var(--gold); border-top:1px solid var(--gold-pale); }
+
+  @media (max-width:480px) {
+    .reveal-inner { padding:4rem 1.5rem 5rem; }
+    .details-block { padding:2rem 1.5rem; }
+    .rsvp-attend-row { flex-direction:column; align-items:center; }
+    .attend-btn { width:200px; }
+    .border-chrome { inset:8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="border-chrome"></div>
+<div class="corner-gem tl"></div>
+<div class="corner-gem tr"></div>
+<div class="corner-gem bl"></div>
+<div class="corner-gem br"></div>
+
+<!-- ═══════════════════════════ LOADING ═══════════════════════════ -->
+<div id="page-loading" class="page active">
+  <div class="loader-wrap">
+    <div class="loader-ring"></div>
+    <p class="loader-text">Opening your invitation…</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ CODE ENTRY ═══════════════════════════ -->
+<div id="page-lock" class="page">
+  <p class="lock-eyebrow fade-up-1">You are invited</p>
+  <h1 class="lock-title fade-up-2" id="lock-names">[Name 1] &amp; [Name 2]</h1>
+  <p class="lock-subtitle fade-up-2">— are getting married —</p>
+  <div class="gold-rule fade-up-3"><div class="gold-rule-line"></div><div class="gold-rule-dot"></div><div class="gold-rule-line"></div></div>
+  <p class="field-label fade-up-4">Enter your invitation code</p>
+  <input id="code-input" class="code-input fade-up-4" type="text" placeholder="e.g. AUNTMAY01" maxlength="12" autocomplete="off" spellcheck="false" />
+  <p id="code-error" class="code-error fade-up-4">That code doesn't seem right. Please try again.</p>
+  <button id="btn-enter" class="btn-primary fade-up-5" onclick="handleCodeEntry()">Open my invitation</button>
+  <p class="lock-note fade-up-6">Each code is personal to you.</p>
+</div>
+
+<!-- ═══════════════════════════ REVEAL ═══════════════════════════ -->
+<div id="page-reveal" class="page">
+  <div class="reveal-inner">
+    <p class="reveal-eyebrow fade-up-1">A message for you</p>
+    <h2 class="reveal-greeting fade-up-2" id="reveal-greeting">Dear [Guest],</h2>
+
+    <div class="reveal-photo-wrap fade-up-3">
+      <div class="reveal-photo-frame"></div>
+      <div id="reveal-photo-container"></div>
+    </div>
+
+    <div class="gold-rule reveal-divider fade-up-4"><div class="gold-rule-line"></div><div class="gold-rule-dot"></div><div class="gold-rule-line"></div></div>
+    <p class="reveal-message-label fade-up-4">From us, to you</p>
+    <p class="reveal-message fade-up-4" id="reveal-message"></p>
+
+    <div class="details-block fade-up-5">
+      <p class="details-date" id="details-date">[Wedding Date]</p>
+      <p class="details-location" id="details-location">[Venue] · [City]</p>
+      <p class="details-time" id="details-time">[Ceremony] · [Reception]</p>
+    </div>
+
+    <div class="rsvp-section fade-up-6">
+      <h3 class="rsvp-title">Will you join us?</h3>
+      <p class="rsvp-sub" id="rsvp-deadline">Kindly reply by [Deadline]</p>
+
+      <div id="rsvp-form-container">
+        <div class="rsvp-attend-row">
+          <button class="attend-btn" id="btn-yes"  onclick="selectAttendance('yes')">Joyfully accepts</button>
+          <button class="attend-btn" id="btn-no"   onclick="selectAttendance('no')">Regretfully declines</button>
+        </div>
+        <div class="rsvp-plus-one" id="rsvp-plus-one">
+          <p class="plus-one-label">Bringing a guest?</p>
+          <label class="plus-one-toggle" onclick="togglePlusOne()">
+            <span class="toggle-box" id="plus-one-box"></span>
+            I will be bringing a plus-one
+          </label>
+        </div>
+        <div class="rsvp-note-wrap">
+          <p class="rsvp-note-label">A note for us <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;letter-spacing:0;">(optional)</span></p>
+          <textarea id="rsvp-note" class="rsvp-note-input" rows="3" placeholder="Anything you'd like us to know…"></textarea>
+        </div>
+        <div class="rsvp-submit-wrap">
+          <button class="btn-primary" id="btn-rsvp" onclick="submitRSVP()">Send my RSVP</button>
+        </div>
+        <p class="rsvp-status" id="rsvp-status"></p>
+      </div>
+
+      <div id="rsvp-confirmed" class="rsvp-confirmed" style="display:none;">
+        <div class="gold-rule" style="margin:0 auto 1.5rem;"><div class="gold-rule-line"></div><div class="gold-rule-dot"></div><div class="gold-rule-line"></div></div>
+        <p class="rsvp-confirmed-title" id="rsvp-confirmed-msg"></p>
+        <p class="rsvp-confirmed-sub">Your RSVP has been received.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer" id="page-footer">[Name 1] &amp; [Name 2]</footer>
+</div>
+
+<!-- ═══════════════════════════ ERROR ═══════════════════════════ -->
+<div id="page-error" class="page">
+  <p class="error-title">Something went wrong loading the invitation.</p>
+  <p class="error-sub">Please refresh the page or contact us directly.</p>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  ★  CONFIGURATION — EDIT THESE TWO VALUES  ★
+// ═══════════════════════════════════════════════════════════
+
+// 1. Your Google Apps Script Web App URL (from Part A of the setup guide)
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxXMkT8EO9ggyhDFbUmKTdYYgTE_1PtbifnABSCrgGf9sf3PCaAFXSUw_qSCdkzB4Io/exec';
+
+// 2. Your Google Sheet published CSV URL (from Part B of the setup guide)
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShqvaNuoiXeYe_zlHcqHhhlh7u7Am_UvNkP673gZqymHgR80Z7aAmCz4EAJwvK4kRNmtC9hVXQhLhm/pub?gid=0&single=true&output=csv';
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let guestData    = [];   // populated on load from Sheets
+let siteConfig   = {};   // wedding details row from the Config tab
+let currentGuest = null;
+let selectedAttendance = null;
+let plusOneSelected    = false;
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT — fetch Sheet data on page load
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  fetchSheetData();
+});
+
+async function fetchSheetData() {
+  try {
+    const res  = await fetch(SHEET_CSV_URL);
+    const text = await res.text();
+    parseCSV(text);
+    applyConfig();
+    showPage('page-lock');
+  } catch (err) {
+    console.error('Failed to load guest data:', err);
+    showPage('page-error');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CSV PARSER
+//  Expects two sections in one CSV export (Guests tab):
+//  Rows start with either "CONFIG" or "GUEST" in column A
+//
+//  CONFIG rows:   CONFIG | key | value
+//  GUEST rows:    GUEST  | code | name | message | photo_url | plus_one
+// ═══════════════════════════════════════════════════════════
+function parseCSV(text) {
+  const rows = text.trim().split('\n').map(r => parseCSVRow(r));
+
+  rows.forEach(cols => {
+    const type = (cols[0] || '').trim().toUpperCase();
+
+    if (type === 'CONFIG') {
+      const key = (cols[1] || '').trim();
+      const val = (cols[2] || '').trim();
+      if (key) siteConfig[key] = val;
+    }
+
+    if (type === 'GUEST') {
+      guestData.push({
+        code:      (cols[1] || '').trim().toUpperCase(),
+        name:      (cols[2] || '').trim(),
+        message:   (cols[3] || '').trim(),
+        photo:     (cols[4] || '').trim(),
+        plus_one:  (cols[5] || '').trim().toLowerCase() === 'true'
+      });
+    }
+  });
+}
+
+// Handles quoted fields with commas inside
+function parseCSVRow(row) {
+  const result = [];
+  let cur = '', inQuote = false;
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (ch === '"') {
+      if (inQuote && row[i+1] === '"') { cur += '"'; i++; }
+      else inQuote = !inQuote;
+    } else if (ch === ',' && !inQuote) {
+      result.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  APPLY CONFIG to lock screen + details block
+// ═══════════════════════════════════════════════════════════
+function applyConfig() {
+  setText('lock-names',      `${siteConfig.name1 || '[Name 1]'} & ${siteConfig.name2 || '[Name 2]'}`);
+  setText('details-date',    siteConfig.wedding_date     || '[Wedding Date]');
+  setText('details-location',siteConfig.venue            || '[Venue · City]');
+  setText('details-time',    siteConfig.times            || '[Ceremony · Reception]');
+  setText('rsvp-deadline',   `Kindly reply by ${siteConfig.rsvp_deadline || '[Deadline]'}`);
+  setText('page-footer',     `${siteConfig.name1 || '[Name 1]'} & ${siteConfig.name2 || '[Name 2]'} · ${siteConfig.year || ''}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CODE ENTRY
+// ═══════════════════════════════════════════════════════════
+function handleCodeEntry() {
+  const raw   = document.getElementById('code-input').value.trim().toUpperCase();
+  const errEl = document.getElementById('code-error');
+
+  if (!raw) {
+    errEl.textContent = 'Please enter your invitation code.';
+    errEl.classList.add('visible');
+    return;
+  }
+
+  const guest = guestData.find(g => g.code === raw);
+  if (!guest) {
+    errEl.textContent = "That code doesn't seem right. Please try again.";
+    errEl.classList.add('visible');
+    document.getElementById('code-input').focus();
+    return;
+  }
+
+  errEl.classList.remove('visible');
+  currentGuest = guest;
+  showRevealPage(guest);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('code-input');
+  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') handleCodeEntry(); });
+});
+
+// ═══════════════════════════════════════════════════════════
+//  REVEAL PAGE
+// ═══════════════════════════════════════════════════════════
+function showRevealPage(guest) {
+  setText('reveal-greeting', `Dear ${guest.name},`);
+  setText('reveal-message',  guest.message);
+
+  const photoContainer = document.getElementById('reveal-photo-container');
+  if (guest.photo) {
+    photoContainer.innerHTML = `<img class="reveal-photo" src="${guest.photo}" alt="A photo for ${guest.name}" onerror="this.parentElement.innerHTML='<div class=\\'photo-placeholder\\'>A photo for ${guest.name}</div>'" />`;
+  } else {
+    photoContainer.innerHTML = `<div class="photo-placeholder">A photo for ${guest.name}</div>`;
+  }
+
+  if (guest.plus_one) {
+    document.getElementById('rsvp-plus-one').classList.add('visible');
+  }
+
+  showPage('page-reveal');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RSVP
+// ═══════════════════════════════════════════════════════════
+function selectAttendance(choice) {
+  selectedAttendance = choice;
+  document.getElementById('btn-yes').classList.toggle('selected', choice === 'yes');
+  document.getElementById('btn-no').classList.toggle('selected',  choice === 'no');
+  if (choice === 'no') {
+    document.getElementById('rsvp-plus-one').classList.remove('visible');
+    plusOneSelected = false;
+    document.getElementById('plus-one-box').classList.remove('checked');
+  } else if (currentGuest && currentGuest.plus_one) {
+    document.getElementById('rsvp-plus-one').classList.add('visible');
+  }
+}
+
+function togglePlusOne() {
+  plusOneSelected = !plusOneSelected;
+  document.getElementById('plus-one-box').classList.toggle('checked', plusOneSelected);
+}
+
+async function submitRSVP() {
+  if (!selectedAttendance) {
+    showStatus("Please let us know if you'll be attending.");
+    return;
+  }
+
+  const btn = document.getElementById('btn-rsvp');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  const payload = {
+    code:       currentGuest.code,
+    name:       currentGuest.name,
+    attendance: selectedAttendance,
+    plus_one:   plusOneSelected ? 'yes' : 'no',
+    note:       document.getElementById('rsvp-note').value.trim(),
+    timestamp:  new Date().toISOString()
+  };
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method:  'POST',
+      mode:    'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    showRSVPConfirmed(selectedAttendance);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Send my RSVP';
+    showStatus('Something went wrong. Please try again or message us directly.');
+  }
+}
+
+function showRSVPConfirmed(attendance) {
+  document.getElementById('rsvp-form-container').style.display = 'none';
+  document.getElementById('rsvp-confirmed').style.display = 'block';
+  const msg = attendance === 'yes'
+    ? `Thank you, ${currentGuest.name} — we can't wait to celebrate with you.`
+    : `We'll miss you, ${currentGuest.name}. Thank you for letting us know.`;
+  setText('rsvp-confirmed-msg', msg);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function showStatus(msg) {
+  const el = document.getElementById('rsvp-status');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+</script>
+</body>
+</html>
